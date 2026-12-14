@@ -1,5 +1,3 @@
-# BlackJack
-
 # Blackjack with Yett
 **CPE 487 Final Project**
 
