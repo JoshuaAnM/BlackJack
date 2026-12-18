@@ -297,14 +297,6 @@ The main changes were:
 - Replaced object drawing with layered sprites for cards, chips and the dealer, and added a reusable font and dealing animation
 - Updated the constraints for the Blackjack top-level ports. We kept VGA as the external display interface rather than adding a new display peripheral
 
-### Retrospective FSM Example
-
-[blackjack_fsm_example.sv](docs/examples/blackjack_fsm_example.sv) is a basic FSM example generated with ChatGPT after the completion of our project for comparison. It is not original starter code and was not used in the development or synthesis of the final game
-
-Unlike the example, the actual `game_logic.sv` handles card values, ace totals, player and dealer card counts, dealing timers, hit and stand controls, automatic dealer decisions and winner determination. The final design also incorporates the card generator, betting logic, and VGA graphics modules. The example only demonstrates transitions between five states using external completion signals
-
-The actual project builds on the VGA and clocking concepts from Lab 6 Pong. The example is kept outside the design sources so it will not be included in the Vivado build
-
 ## Development Process and Challenges
 
 We first worked on the game and graphics as separate systems. The card generator and chip register files date to December 3, the game controller to December 8, and the top-level integration to December 12–14. The final source export includes the latest graphics changes and top-level wiring
@@ -370,6 +362,6 @@ One challenge was coordinating the game state with what appeared on the screen. 
 
 - [CPE 487 Lab 6 — Pong](https://github.com/byett/dsd/tree/CPE487-Fall2026/SV/Labs/Lab-6): VGA sync, clocking and frame-based drawing concepts
 - [Digilent Nexys A7-100T master constraints](https://github.com/Digilent/digilent-xdc/blob/master/Nexys-A7-100T-Master.xdc): board pin reference
-- [OpenAI ChatGPT](https://chatgpt.com/): assisted with code examples, troubleshooting, pixel-art concepts, PNG-to-CSV conversion scripts, SystemVerilog sprite data, graphics module development/debugging, repository organization, README formatting, FSM diagram creation and adapting the constraints from the lab and board reference. We developed and modified the actual Blackjack game logic during the project. The retrospective FSM example linked above was generated after completion and is not a historical starter file. We reviewed and modified the code during development and tested the display using behavioral simulation and our board demonstration
+- [OpenAI ChatGPT](https://chatgpt.com/): assisted with code examples, troubleshooting, pixel-art concepts, PNG-to-CSV conversion scripts, SystemVerilog sprite data, graphics module development/debugging, repository organization, README formatting, FSM diagram creation and adapting the constraints from the lab and board reference. We developed and modified the actual Blackjack game logic during the project. We reviewed and modified the code during development and tested the display using behavioral simulation and our board demonstration
 
 Future improvements include adding more dealer animations, sound, and support for splitting or doubling down
