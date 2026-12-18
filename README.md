@@ -45,7 +45,6 @@ All controls use the buttons and switches on the Nexys A7. The game does not req
 | `SW[1]` | Bet one 5-value chip |
 | `SW[2]` | Bet one 10-value chip |
 | `SW[3]` | Bet one 25-value chip |
-| `CLK100MHZ` | 100 MHz system clock |
 
 To add another chip, flip its switch back down and then up again. A bet must be greater than zero before starting a hand
 
