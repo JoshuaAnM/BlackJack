@@ -59,23 +59,6 @@ The VGA port is used to show the cards, dealer, chip inventory, wager, hand tota
 
 We split the project into two major parts: the Blackjack logic and the VGA graphics. The top level module brings the two parts together. The main state machine and betting registers update on the vertical-sync clock, and the graphics operate on the pixel clock
 
-```mermaid
-flowchart TD
-    Buttons[Buttons] --> Game[game_logic]
-    Switches[Bet switches] --> Bet[betting]
-    Clock[100 MHz clock] --> Cards[card_generator]
-    Cards --> Game
-    Bet -->|bet total| Game
-    Game -->|winner| Bet
-    Game -->|cards, scores, reveal, state| Top[blackjack / animation control]
-    Bet -->|chip counts and wager| Top
-    Clock --> Wizard[clk_wiz_0]
-    Wizard --> VGA[vga_sync]
-    VGA -->|pixel coordinates and frame timing| G[graphics]
-    Top --> G
-    G -->|RGB| VGA
-    VGA --> Monitor[VGA monitor]
-```
 
 ### Finite State Machine
 
