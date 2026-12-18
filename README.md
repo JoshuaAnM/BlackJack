@@ -5,17 +5,17 @@ Joshua An and David Huang | Stevens Institute of Technology
 
 ![Blackjack running on the VGA monitor](docs/blackjack-demo.jpg)
 
-*The betting screen running on our Nexys A7. The player starts with 24 chips, six of each denomination.*
+*The betting screen running on our Nexys A7. The player starts with 24 chips, six of each denomination*
 
 ## Project Description
 
-This project is a single-player Blackjack game implemented in SystemVerilog on the Digilent Nexys A7-100T FPGA board. The game is displayed on a monitor using VGA output, and the player interacts with the game using the switches and push buttons on the Nexys A7 board.
+This project is a single-player Blackjack game implemented in SystemVerilog on the Digilent Nexys A7-100T FPGA board. The game is displayed on a monitor using VGA output, and the player interacts with the game using the switches and push buttons on the Nexys A7 board
 
-The objective of the game is to obtain a hand value closer to 21 than the dealer without exceeding 21. The player can place bets using virtual poker chips, hit to receive another card, or stand to end their turn.
+The objective of the game is to obtain a hand value closer to 21 than the dealer without exceeding 21. The player can place bets using virtual poker chips, hit to receive another card, or stand to end their turn
 
-To make the game more interactive and personalized, a pixelated version of Professor Bernard Yett was created to act as the Blackjack dealer. The dealer has two different poses, allowing the character to switch between an idle position and a dealing position throughout gameplay.
+To make the game more interactive and personalized, a pixelated version of Professor Bernard Yett was created to act as the Blackjack dealer. The dealer has two different poses, allowing the character to switch between an idle position and a dealing position throughout gameplay
 
-The display includes the dealer, playing cards, a card deck, poker chips, the player's chip balance, current bet, hand totals, and game status messages.
+The display includes the dealer, playing cards, a card deck, poker chips, the player's chip balance, current bet, hand totals, and game status messages
 
 ## Required Hardware and Software
 
@@ -28,11 +28,11 @@ The display includes the dealer, playing cards, a card deck, poker chips, the pl
 - Visual Studio Code
 - Python with Pillow
 
-Piskel, Visual Studio Code, and Python were used during the graphics development process and are not required to run the game on the FPGA.
+Piskel, Visual Studio Code, and Python were used during the graphics development process and are not required to run the game on the FPGA
 
 ## Board Inputs and Outputs
 
-All controls use the buttons and switches on the Nexys A7. The game does not require a keyboard or mouse.
+All controls use the buttons and switches on the Nexys A7. The game does not require a keyboard or mouse
 
 | Board input | Function |
 | --- | --- |
@@ -47,18 +47,18 @@ All controls use the buttons and switches on the Nexys A7. The game does not req
 | `SW[3]` | Bet one 25-value chip |
 | `CLK100MHZ` | 100 MHz system clock |
 
-To add another chip, flip its switch back down and then up again. A bet must be greater than zero before starting a hand.
+To add another chip, flip its switch back down and then up again. A bet must be greater than zero before starting a hand
 
 | Board output | Function |
 | --- | --- |
 | `VGA_HS`, `VGA_VS` | Horizontal and vertical synchronization |
 | `VGA_R[3:0]`, `VGA_G[3:0]`, `VGA_B[3:0]` | 12-bit RGB color for the 800 × 600 display |
 
-The VGA port is used to show the cards, dealer, chip inventory, wager, hand totals and result. We therefore did not need a separate seven-segment display.
+The VGA port is used to show the cards, dealer, chip inventory, wager, hand totals and result. We therefore did not need a separate seven-segment display
 
 ## Game Logic
 
-We split the project into two major parts: the Blackjack logic and the VGA graphics. The top-level module brings the two parts together. The main state machine and betting registers update on the vertical-sync clock, and the graphics operate on the pixel clock.
+We split the project into two major parts: the Blackjack logic and the VGA graphics. The top-level module brings the two parts together. The main state machine and betting registers update on the vertical-sync clock, and the graphics operate on the pixel clock
 
 ```mermaid
 flowchart TD
@@ -93,27 +93,27 @@ stateDiagram-v2
     RESULT --> BETTING: Press start
 ```
 
-- **BETTING:** Select chips and place a wager. Clear bet returns the chips to the player's inventory.
-- **DEAL:** Alternate between the player and dealer until each has two cards. A frame counter controls the interval between draws.
-- **PLAYER:** Hit or stand. A total over 21 ends the round immediately.
-- **DEALER:** Reveal the second dealer card and draw until the dealer reaches 17 or the hand is full.
-- **RESULT:** Compare totals, determine the winner, and pay out the wager. Press the center button to go back to betting.
+- **BETTING:** Select chips and place a wager. Clear bet returns the chips to the player's inventory
+- **DEAL:** Alternate between the player and dealer until each has two cards. A frame counter controls the interval between draws
+- **PLAYER:** Hit or stand. A total over 21 ends the round immediately
+- **DEALER:** Reveal the second dealer card and draw until the dealer reaches 17 or the hand is full
+- **RESULT:** Compare totals, determine the winner, and pay out the wager. Press the center button to go back to betting
 
 ### Cards and Hand Totals
 
-The card generator is a counter that cycles through ranks 1 to 13 on the 100 MHz clock. Its value is sampled on the falling edge of v_sync before game logic uses it on the rising edge. Face cards count as 10. An ace counts as 1 and adds another 10 if that does not take the total over 21.
+The card generator is a counter that cycles through ranks 1 to 13 on the 100 MHz clock. Its value is sampled on the falling edge of v_sync before game logic uses it on the rising edge. Face cards count as 10. An ace counts as 1 and adds another 10 if that does not take the total over 21
 
-Separate registers hold the player and dealer hands, with up to six cards each. This is a simplified deck model: ranks can repeat, and suits are assigned for display rather than drawn from a shuffled 52-card deck.
+Separate registers hold the player and dealer hands, with up to six cards each. This is a simplified deck model: ranks can repeat, and suits are assigned for display rather than drawn from a shuffled 52-card deck
 
 ### Betting
 
-The player starts with six chips of each value (1, 5, 10 and 25). The number displayed under CHIPS is the number of available chips, not their combined monetary value.
+The player starts with six chips of each value (1, 5, 10 and 25). The number displayed under CHIPS is the number of available chips, not their combined monetary value
 
 The wager is calculated using the number of chips of each denomination:
 
 `bet_total = bet_1 + 5*bet_5 + 10*bet_10 + 25*bet_25`
 
-A win returns twice the wager in each denomination, a loss forfeits the wager, and a push returns it. A rising edge on a switch adds one chip to the bet and subtracts it from inventory. The clear-bet button reverses that process.
+A win returns twice the wager in each denomination, a loss forfeits the wager, and a push returns it. A rising edge on a switch adds one chip to the bet and subtracts it from inventory. The clear-bet button reverses that process
 
 ## Source Files
 
@@ -129,31 +129,31 @@ A win returns twice the wager in each denomination, a loss forfeits the wager, a
 
 ## Vivado Setup
 
-1. Create a new RTL project in Vivado and select the Nexys A7-100T board (or the matching Artix-7 part).
-2. Add all of the SystemVerilog files in `src/` and its subfolders as design sources. Set `blackjack` as the top-level module.
-3. Add `constraints/blackjack.xdc` as a constraints source. The supplied clock modules already instantiate the FPGA clocking primitive, so a second Clocking Wizard instance is not needed.
-4. Run synthesis, implementation and bitstream generation.
-5. Connect the Nexys A7 by USB and connect the VGA output to a monitor. Open Hardware Manager, connect to the board, and program the device.
-6. Press the down button to reset. Use the switches and buttons to play.
+1. Create a new RTL project in Vivado and select the Nexys A7-100T board (or the matching Artix-7 part)
+2. Add all of the SystemVerilog files in `src/` and its subfolders as design sources. Set `blackjack` as the top-level module
+3. Add `constraints/blackjack.xdc` as a constraints source. The supplied clock modules already instantiate the FPGA clocking primitive, so a second Clocking Wizard instance is not needed
+4. Run synthesis, implementation and bitstream generation
+5. Connect the Nexys A7 by USB and connect the VGA output to a monitor. Open Hardware Manager, connect to the board, and program the device
+6. Press the down button to reset. Use the switches and buttons to play
 
-The constraints file was prepared for this repository using the previous Pong lab constraints and the Digilent master XDC, because it was not included in the source export. The HDL files are from the final project exports; this reorganized collection has not been re-synthesized.
+The constraints file was prepared for this repository using the previous Pong lab constraints and the Digilent master XDC, because it was not included in the source export. The HDL files are from the final project exports; this reorganized collection has not been re-synthesized
 
 ## Graphics and Sprite Creation
 
 ### Pixel Art Design
 
-The graphics were created using Piskel, a pixel-art editor that allows individual pixels to be drawn and edited. Separate sprites were created for the dealer, playing cards, card ranks, card suits, poker chips, card deck, and text characters.
+The graphics were created using Piskel, a pixel-art editor that allows individual pixels to be drawn and edited. Separate sprites were created for the dealer, playing cards, card ranks, card suits, poker chips, card deck, and text characters
 
-Professor Bernard Yett was used as the reference for the dealer character. His recognizable facial features, including his hair, glasses, and beard, were incorporated into the pixel-art design.
+Professor Bernard Yett was used as the reference for the dealer character. His recognizable facial features, including his hair, glasses, and beard, were incorporated into the pixel-art design
 
 Two separate 64 × 64 pixel sprites were created for the dealer:
 
-- An idle pose used when the dealer is waiting.
-- A dealing pose used when the dealer distributes cards.
+- An idle pose used when the dealer is waiting
+- A dealing pose used when the dealer distributes cards
 
-Both sprites use similar positioning and colors so that switching between them creates an animation without significantly changing the character's position on the screen.
+Both sprites use similar positioning and colors so that switching between them creates an animation without significantly changing the character's position on the screen
 
-Transparent backgrounds were used for the sprites so that they could be placed over the casino background without displaying unnecessary rectangular borders.
+Transparent backgrounds were used for the sprites so that they could be placed over the casino background without displaying unnecessary rectangular borders
 
 ### Sprite Dimensions
 
@@ -168,71 +168,71 @@ Transparent backgrounds were used for the sprites so that they could be placed o
 | Poker chip | 16 × 12 |
 | Font characters | 5 × 7 |
 
-The sprites are scaled within SystemVerilog to make them appropriately sized for the VGA display.
+The sprites are scaled within SystemVerilog to make them appropriately sized for the VGA display
 
 ### PNG to CSV Conversion
 
-After creating the pixel-art sprites in Piskel, the images were exported as PNG files at their original resolutions.
+After creating the pixel-art sprites in Piskel, the images were exported as PNG files at their original resolutions
 
-Since PNG files cannot be directly interpreted as graphics by the FPGA design, a Python script was used in Visual Studio Code to convert the images into numerical pixel data.
+Since PNG files cannot be directly interpreted as graphics by the FPGA design, a Python script was used in Visual Studio Code to convert the images into numerical pixel data
 
-The script used the Pillow library to identify the RGBA color of each pixel and assign a corresponding palette index. A palette index of zero was reserved for transparent pixels.
+The script used the Pillow library to identify the RGBA color of each pixel and assign a corresponding palette index. A palette index of zero was reserved for transparent pixels
 
 Two CSV files were generated for each image:
 
-- A CSV file containing the palette index of every pixel.
-- A palette CSV file containing the corresponding RGB and hexadecimal color values.
+- A CSV file containing the palette index of every pixel
+- A palette CSV file containing the corresponding RGB and hexadecimal color values
 
-The original eight-bit RGB color channels were converted into four-bit RGB channels to match the VGA color outputs of the Nexys A7 board.
+The original eight-bit RGB color channels were converted into four-bit RGB channels to match the VGA color outputs of the Nexys A7 board
 
-The CSV data was then converted into SystemVerilog sprite modules using combinational logic, case statements, and coordinate comparisons.
+The CSV data was then converted into SystemVerilog sprite modules using combinational logic, case statements, and coordinate comparisons
 
-This process allowed detailed pixel-art graphics to be displayed without manually defining the color of every pixel in SystemVerilog.
+This process allowed detailed pixel-art graphics to be displayed without manually defining the color of every pixel in SystemVerilog
 
 ### Sprite Display Modules
 
-Each sprite has its own SystemVerilog display module. The modules receive the current VGA pixel coordinates and the position of the sprite on the screen.
+Each sprite has its own SystemVerilog display module. The modules receive the current VGA pixel coordinates and the position of the sprite on the screen
 
-When the current pixel falls within the boundaries of a sprite, the module determines the corresponding pixel from the sprite data and outputs its RGB color.
+When the current pixel falls within the boundaries of a sprite, the module determines the corresponding pixel from the sprite data and outputs its RGB color
 
-A `visible` signal indicates whether the current pixel is part of the sprite or is transparent. This allows multiple graphics to be layered on top of the background.
+A `visible` signal indicates whether the current pixel is part of the sprite or is transparent. This allows multiple graphics to be layered on top of the background
 
-The same sprite module can be instantiated multiple times at different positions. This reduces the amount of duplicated artwork and allows objects such as playing cards and poker chips to be reused throughout the game.
+The same sprite module can be instantiated multiple times at different positions. This reduces the amount of duplicated artwork and allows objects such as playing cards and poker chips to be reused throughout the game
 
 ### Graphics Modules
 
 | SystemVerilog File | Description |
 |---|---|
-| `yett_idle_display.sv` | Displays the dealer's idle pose. |
-| `yett_dealing_display.sv` | Displays the dealer's dealing pose. |
-| `card_display.sv` | Displays the playing card face and backing. |
-| `rank_display.sv` | Displays card ranks from Ace through King. |
-| `suit_display.sv` | Displays the four playing card suits. |
-| `deck_display.sv` | Displays the deck of cards. |
-| `chip_display.sv` | Displays an individual poker chip. |
-| `font_display.sv` | Displays individual letters and numbers. |
-| `playing_card.sv` | Combines card faces, ranks, and suits. |
-| `chip_stack.sv` | Controls the number of visible poker chips in a stack. |
-| `text_display.sv` | Combines font characters into messages and numerical displays. |
-| `table_draw.sv` | Draws the casino table, background, and borders. |
-| `deal_animation.sv` | Controls card movement during the dealing animation. |
-| `graphics.sv` | Combines the individual graphics modules and selects the final RGB outputs. |
+| `yett_idle_display.sv` | Displays the dealer's idle pose |
+| `yett_dealing_display.sv` | Displays the dealer's dealing pose |
+| `card_display.sv` | Displays the playing card face and backing |
+| `rank_display.sv` | Displays card ranks from Ace through King |
+| `suit_display.sv` | Displays the four playing card suits |
+| `deck_display.sv` | Displays the deck of cards |
+| `chip_display.sv` | Displays an individual poker chip |
+| `font_display.sv` | Displays individual letters and numbers |
+| `playing_card.sv` | Combines card faces, ranks, and suits |
+| `chip_stack.sv` | Controls the number of visible poker chips in a stack |
+| `text_display.sv` | Combines font characters into messages and numerical displays |
+| `table_draw.sv` | Draws the casino table, background, and borders |
+| `deal_animation.sv` | Controls card movement during the dealing animation |
+| `graphics.sv` | Combines the individual graphics modules and selects the final RGB outputs |
 
 ### Playing Card Graphics
 
-Instead of creating 52 separate playing card sprites, the playing cards were divided into three separate graphical components: the card face, rank, and suit.
+Instead of creating 52 separate playing card sprites, the playing cards were divided into three separate graphical components: the card face, rank, and suit
 
-The ranks and suits are displayed over the blank card face to create the corresponding playing card. This allows the same graphics modules to be reused for different card combinations.
+The ranks and suits are displayed over the blank card face to create the corresponding playing card. This allows the same graphics modules to be reused for different card combinations
 
-A separate card backing is used to conceal the dealer's hidden card. The graphics module selects between the card face and backing depending on the reveal signal received from the game logic.
+A separate card backing is used to conceal the dealer's hidden card. The graphics module selects between the card face and backing depending on the reveal signal received from the game logic
 
 ### Poker Chip Graphics
 
-The poker chips were designed using a slightly angled side view rather than a flat, top-down view. This allows the thickness of each chip to remain visible when multiple chips are stacked together.
+The poker chips were designed using a slightly angled side view rather than a flat, top-down view. This allows the thickness of each chip to remain visible when multiple chips are stacked together
 
-Instead of creating a separate sprite for every possible stack size, a single poker chip sprite was created and reused multiple times.
+Instead of creating a separate sprite for every possible stack size, a single poker chip sprite was created and reused multiple times
 
-Each additional chip is positioned slightly above the previous chip, creating the appearance of a stack. The number of visible chips changes depending on the player's available balance and current bet.
+Each additional chip is positioned slightly above the previous chip, creating the appearance of a stack. The number of visible chips changes depending on the player's available balance and current bet
 
 Different colors are used to represent the four chip denominations:
 
@@ -243,27 +243,27 @@ Different colors are used to represent the four chip denominations:
 | Green | 10 |
 | Blue | 25 |
 
-The maximum number of visible chips in each stack is limited to prevent the graphics from extending outside their designated screen area. The numerical displays show the available chip count and the total wager, regardless of the visible stack height.
+The maximum number of visible chips in each stack is limited to prevent the graphics from extending outside their designated screen area. The numerical displays show the available chip count and the total wager, regardless of the visible stack height
 
 ### Casino Table and Background
 
-Unlike the individual sprites, the casino table and background were created directly in SystemVerilog.
+Unlike the individual sprites, the casino table and background were created directly in SystemVerilog
 
-Coordinate comparisons were used to draw the background wall, green casino table, wooden table edge, and gold borders. This approach is similar to the object drawing techniques introduced in the previous VGA and Pong assignments.
+Coordinate comparisons were used to draw the background wall, green casino table, wooden table edge, and gold borders. This approach is similar to the object drawing techniques introduced in the previous VGA and Pong assignments
 
-The individual sprites are layered over the background using their visibility signals. If a sprite is visible at the current pixel, its RGB values are selected instead of the background color.
+The individual sprites are layered over the background using their visibility signals. If a sprite is visible at the current pixel, its RGB values are selected instead of the background color
 
 ### Dealing Animation
 
-The graphics design includes two dealer poses and a moving playing card to create the appearance of Professor Yett dealing cards.
+The graphics design includes two dealer poses and a moving playing card to create the appearance of Professor Yett dealing cards
 
-The animation uses position registers and frame-based timing to change the location of the moving card. This approach builds upon the movement techniques used to update the position of the ball in the Pong assignment.
+The animation uses position registers and frame-based timing to change the location of the moving card. This approach builds upon the movement techniques used to update the position of the ball in the Pong assignment
 
-The graphics module provides animation status signals that allow the game logic to coordinate card distribution with the visual animation.
+The graphics module provides animation status signals that allow the game logic to coordinate card distribution with the visual animation
 
 ### Text and Numerical Displays
 
-A reusable 5 × 7 pixel font was created to display uppercase letters, numbers, and punctuation.
+A reusable 5 × 7 pixel font was created to display uppercase letters, numbers, and punctuation
 
 Individual font characters are combined to display information such as:
 
@@ -276,87 +276,87 @@ Individual font characters are combined to display information such as:
 - Available chip balance
 - Current betting amount
 
-Using reusable font characters avoids creating separate images for every possible message and numerical value.
+Using reusable font characters avoids creating separate images for every possible message and numerical value
 
 ## Modifications from Previous Assignments
 
-Our starting point was [Lab 6 Pong (SystemVerilog)](https://github.com/byett/dsd/tree/CPE487-Fall2026/SV/Labs/Lab-6), particularly the VGA timing, clock generation and frame-based object movement. The Blackjack game required a different top-level design and a new state machine.
+Our starting point was [Lab 6 Pong (SystemVerilog)](https://github.com/byett/dsd/tree/CPE487-Fall2026/SV/Labs/Lab-6), particularly the VGA timing, clock generation and frame-based object movement. The Blackjack game required a different top-level design and a new state machine
 
 The main changes were:
 
-- Replaced the Pong ball/bat logic with a five-state Blackjack controller, including player and dealer hands, ace handling and winner determination.
-- Added four betting-switch inputs, reset and clear-bet controls, and a separate module to track the player's chips and wager.
-- Added game-specific outputs between modules, including the hand totals, card counts, chip counts, winner code, reveal signal and display state. These drive the new VGA interface in place of the Pong scene.
-- Replaced object drawing with layered sprites for cards, chips and the dealer, and added a reusable font and dealing animation.
-- Updated the constraints for the Blackjack top-level ports. We kept VGA as the external display interface rather than adding a new display peripheral.
+- Replaced the Pong ball/bat logic with a five-state Blackjack controller, including player and dealer hands, ace handling and winner determination
+- Added four betting-switch inputs, reset and clear-bet controls, and a separate module to track the player's chips and wager
+- Added game-specific outputs between modules, including the hand totals, card counts, chip counts, winner code, reveal signal and display state. These drive the new VGA interface in place of the Pong scene
+- Replaced object drawing with layered sprites for cards, chips and the dealer, and added a reusable font and dealing animation
+- Updated the constraints for the Blackjack top-level ports. We kept VGA as the external display interface rather than adding a new display peripheral
 
-Some starter examples were also generated with ChatGPT. We used the base code as a reference and wrote and modified the actual Blackjack game logic to meet our project's requirements. The unmodified AI starter snippets are not separately included in the source exports.
+Some starter examples were also generated with ChatGPT. We used the base code as a reference and wrote and modified the actual Blackjack game logic to meet our project's requirements. The unmodified AI starter snippets are not separately included in the source exports
 
 ## Development Process and Challenges
 
-We first worked on the game and graphics as separate systems. The card generator and chip register files date to December 3, the game controller to December 8, and the top-level integration to December 12–14. The final source export includes the latest graphics changes and top-level wiring.
+We first worked on the game and graphics as separate systems. The card generator and chip register files date to December 3, the game controller to December 8, and the top-level integration to December 12–14. The final source export includes the latest graphics changes and top-level wiring
 
 ### Graphics Development
 
-The graphics development began with designing the casino scene and determining the necessary artwork. Piskel was used to create the dealer and the individual game assets.
+The graphics development began with designing the casino scene and determining the necessary artwork. Piskel was used to create the dealer and the individual game assets
 
-The exported PNG files were converted into palette-index CSV data and then into SystemVerilog display modules.
+The exported PNG files were converted into palette-index CSV data and then into SystemVerilog display modules
 
-After the individual sprites were created, supporting modules were developed to combine playing card components, display chip stacks, render text, and control dealing animations.
+After the individual sprites were created, supporting modules were developed to combine playing card components, display chip stacks, render text, and control dealing animations
 
-Finally, the individual graphics modules were connected through `graphics.sv` to create the complete Blackjack display.
+Finally, the individual graphics modules were connected through `graphics.sv` to create the complete Blackjack display
 
 ### Sprite Alignment and Scaling
 
-One challenge during development was determining the appropriate dimensions and positions of the sprites. The dealer, playing cards, and poker chips needed to remain proportional to one another while fitting within the 800 × 600 display area.
+One challenge during development was determining the appropriate dimensions and positions of the sprites. The dealer, playing cards, and poker chips needed to remain proportional to one another while fitting within the 800 × 600 display area
 
-The sprite positions and scaling factors were adjusted to maintain a consistent visual appearance.
+The sprite positions and scaling factors were adjusted to maintain a consistent visual appearance
 
-Another issue occurred during the conversion of the card rank sprite sheet. Part of the neighboring rank appeared alongside the number 9 because of incorrect sprite alignment. The rank display data was revised to correct this issue.
+Another issue occurred during the conversion of the card rank sprite sheet. Part of the neighboring rank appeared alongside the number 9 because of incorrect sprite alignment. The rank display data was revised to correct this issue
 
 ### Behavioral Simulation
 
-Before combining the graphics with the game logic, the graphics system was tested independently using a SystemVerilog testbench.
+Before combining the graphics with the game logic, the graphics system was tested independently using a SystemVerilog testbench
 
-The testbench provided example card values, hand totals, chip balances, and betting amounts to the graphics module. It then scanned the pixel coordinates of the display and recorded the corresponding RGB outputs into a PPM image file.
+The testbench provided example card values, hand totals, chip balances, and betting amounts to the graphics module. It then scanned the pixel coordinates of the display and recorded the corresponding RGB outputs into a PPM image file
 
-The PPM image was converted into a PNG using Python, allowing the graphics to be visually inspected without requiring access to the FPGA board or a physical monitor.
+The PPM image was converted into a PNG using Python, allowing the graphics to be visually inspected without requiring access to the FPGA board or a physical monitor
 
-The initial behavioral simulation successfully displayed the casino background, Professor Yett, playing cards, hidden dealer card, poker chip stacks, text, and numerical values.
+The initial behavioral simulation successfully displayed the casino background, Professor Yett, playing cards, hidden dealer card, poker chip stacks, text, and numerical values
 
-This independent testing helped identify graphical issues before integrating the graphics with the main game logic. The original graphics testbench and editable Piskel/PNG/CSV assets were not part of the final source export; the compiled sprite data is included in the display modules.
+This independent testing helped identify graphical issues before integrating the graphics with the main game logic. The original graphics testbench and editable Piskel/PNG/CSV assets were not part of the final source export; the compiled sprite data is included in the display modules
 
 ### Game Integration
 
-One challenge was coordinating the game state with what appeared on the screen. We used the player and dealer card counts to detect when a card was added, then used the frame tick to start and update the animation. The hit and stand inputs are gated by `deal_busy` so that the player cannot advance the turn during a card animation. We also changed the chip graphics to use the actual per-denomination counts rather than reconstructing chip stacks from a single total.
+One challenge was coordinating the game state with what appeared on the screen. We used the player and dealer card counts to detect when a card was added, then used the frame tick to start and update the animation. The hit and stand inputs are gated by `deal_busy` so that the player cannot advance the turn during a card animation. We also changed the chip graphics to use the actual per-denomination counts rather than reconstructing chip stacks from a single total
 
 ## Team Contributions
 
 ### Game Logic — Joshua An
 
-- Card generator and sampling, Blackjack state machine and hand scoring.
-- Betting, chip inventory, payout logic and board controls.
-- Top-level integration of the game, VGA and graphics modules.
+- Card generator and sampling, Blackjack state machine and hand scoring
+- Betting, chip inventory, payout logic and board controls
+- Top-level integration of the game, VGA and graphics modules
 
 ### Graphics Development — David Huang
 
-- Pixel-art design and sprite preparation using Piskel.
-- Creation of the Professor Yett dealer poses.
-- Playing card, poker chip, card deck, and font graphics.
-- PNG-to-CSV palette conversion.
-- SystemVerilog sprite display modules.
-- Casino table and background design.
-- Dynamic poker chip stack implementation.
-- Playing card composition and graphical layering.
-- Dealing animation and text display implementation.
-- Graphics module integration.
-- Behavioral simulation and graphical output verification.
-- Graphics debugging and project documentation.
+- Pixel-art design and sprite preparation using Piskel
+- Creation of the Professor Yett dealer poses
+- Playing card, poker chip, card deck, and font graphics
+- PNG-to-CSV palette conversion
+- SystemVerilog sprite display modules
+- Casino table and background design
+- Dynamic poker chip stack implementation
+- Playing card composition and graphical layering
+- Dealing animation and text display implementation
+- Graphics module integration
+- Behavioral simulation and graphical output verification
+- Graphics debugging and project documentation
 
 ## Sources and AI Assistance
 
-- [CPE 487 Lab 6 — Pong](https://github.com/byett/dsd/tree/CPE487-Fall2026/SV/Labs/Lab-6): VGA sync, clocking and frame-based drawing concepts.
-- [Digilent Nexys A7-100T master constraints](https://github.com/Digilent/digilent-xdc/blob/master/Nexys-A7-100T-Master.xdc): board pin reference.
-- [OpenAI ChatGPT](https://chatgpt.com/): used for starter code and troubleshooting. We used the starter code as a base and developed the actual Blackjack game logic ourselves. ChatGPT also assisted with pixel-art concepts, PNG-to-CSV conversion scripts, SystemVerilog sprite data and graphics-module development/debugging, as well as organizing the repository, formatting this README, and adapting the constraints from the lab and board reference. We reviewed and modified the code during development and tested the display using behavioral simulation and our board demonstration.
+- [CPE 487 Lab 6 — Pong](https://github.com/byett/dsd/tree/CPE487-Fall2026/SV/Labs/Lab-6): VGA sync, clocking and frame-based drawing concepts
+- [Digilent Nexys A7-100T master constraints](https://github.com/Digilent/digilent-xdc/blob/master/Nexys-A7-100T-Master.xdc): board pin reference
+- [OpenAI ChatGPT](https://chatgpt.com/): used for starter code and troubleshooting. We used the starter code as a base and developed the actual Blackjack game logic ourselves. ChatGPT also assisted with pixel-art concepts, PNG-to-CSV conversion scripts, SystemVerilog sprite data and graphics-module development/debugging, as well as organizing the repository, formatting this README, and adapting the constraints from the lab and board reference. We reviewed and modified the code during development and tested the display using behavioral simulation and our board demonstration
 
-Future improvements include adding more dealer animations, sound, and support for splitting or doubling down.
+Future improvements include adding more dealer animations, sound, and support for splitting or doubling down
