@@ -126,7 +126,6 @@ A win returns twice the wager in each denomination, a loss forfeits the wager, a
 | [graphics/](src/graphics) | Sprite rendering, dealing animation, chip stacks and text |
 | [video/](src/video) | VGA synchronization and clock generation |
 | [blackjack.xdc](constraints/blackjack.xdc) | Nexys A7 pin assignments and input clock |
-| [Project poster](docs/Blackjack_Poster.pdf) | Final project presentation |
 
 ## Vivado Setup
 
