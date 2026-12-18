@@ -9,6 +9,8 @@ We pledge our honor that we have abided by the Stevens Honor System.
 
 *The betting screen running on our Nexys A7. The player starts with 24 chips, six of each denomination*
 
+**Gameplay demonstration:** [Watch the video (MP4)](docs/blackjack-gameplay.mp4)
+
 ## Project Description
 
 This project is a single-player Blackjack game implemented in SystemVerilog on the Digilent Nexys A7-100T FPGA board. The game is displayed on a monitor using VGA output, and the player interacts with the game using the switches and push buttons on the Nexys A7 board
