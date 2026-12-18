@@ -79,18 +79,7 @@ flowchart TD
 
 ### Finite State Machine
 
-```mermaid
-stateDiagram-v2
-    [*] --> BETTING
-    BETTING --> DEAL: Start with nonzero bet
-    DEAL --> PLAYER: Four cards dealt
-    PLAYER --> PLAYER: Hit while under 21
-    PLAYER --> DEALER: Stand, 21, or six cards
-    PLAYER --> RESULT: Bust
-    DEALER --> DEALER: Draw below 17
-    DEALER --> RESULT: At least 17 or six cards
-    RESULT --> BETTING: Press start
-```
+![Blackjack finite state machine](docs/Blackjack_FSM.png)
 
 - **BETTING:** Select chips and place a wager. Clear bet returns the chips to the player's inventory
 - **DEAL:** Alternate between the player and dealer until each has two cards. A frame counter controls the interval between draws
@@ -356,6 +345,6 @@ One challenge was coordinating the game state with what appeared on the screen. 
 
 - [CPE 487 Lab 6 — Pong](https://github.com/byett/dsd/tree/CPE487-Fall2026/SV/Labs/Lab-6): VGA sync, clocking and frame-based drawing concepts
 - [Digilent Nexys A7-100T master constraints](https://github.com/Digilent/digilent-xdc/blob/master/Nexys-A7-100T-Master.xdc): board pin reference
-- [OpenAI ChatGPT](https://chatgpt.com/): used for starter code and troubleshooting. We used the starter code as a base and developed the actual Blackjack game logic ourselves. ChatGPT also assisted with pixel-art concepts, PNG-to-CSV conversion scripts, SystemVerilog sprite data and graphics-module development/debugging, as well as organizing the repository, formatting this README, and adapting the constraints from the lab and board reference. We reviewed and modified the code during development and tested the display using behavioral simulation and our board demonstration
+- [OpenAI ChatGPT](https://chatgpt.com/): used for starter code and troubleshooting. We used the starter code as a base and developed the actual Blackjack game logic ourselves. ChatGPT also assisted with pixel-art concepts, PNG-to-CSV conversion scripts, SystemVerilog sprite data and graphics-module development/debugging, as well as organizing the repository, formatting this README and FSM diagram, and adapting the constraints from the lab and board reference. We reviewed and modified the code during development and tested the display using behavioral simulation and our board demonstration
 
 Future improvements include adding more dealer animations, sound, and support for splitting or doubling down
