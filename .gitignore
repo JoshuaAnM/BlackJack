@@ -1,0 +1,17 @@
+# Vivado generated files and local project data
+.Xil/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+*.jou
+*.log
+*.str
+*.xpr
+*.bit
+*.dcp
+*.wdb
+*.pb
