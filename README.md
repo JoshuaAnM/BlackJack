@@ -57,7 +57,7 @@ The VGA port is used to show the cards, dealer, chip inventory, wager, hand tota
 
 ## Game Logic
 
-We split the project into two major parts: the Blackjack logic and the VGA graphics. The top-level module brings the two parts together. The main state machine and betting registers update on the vertical-sync clock, and the graphics operate on the pixel clock
+We split the project into two major parts: the Blackjack logic and the VGA graphics. The top level module brings the two parts together. The main state machine and betting registers update on the vertical-sync clock, and the graphics operate on the pixel clock
 
 ```mermaid
 flowchart TD
