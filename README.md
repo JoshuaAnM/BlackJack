@@ -101,6 +101,7 @@ A win returns twice the wager in each denomination, a loss forfeits the wager, a
 | [graphics/](src/graphics) | Sprite rendering, dealing animation, chip stacks and text |
 | [video/](src/video) | VGA synchronization and clock generation |
 | [blackjack.xdc](constraints/blackjack.xdc) | Nexys A7 pin assignments and input clock |
+| [assets/](assets/) | Original PNG sprite artwork and Python palette conversion script |
 
 ## Vivado Setup
 
@@ -130,6 +131,23 @@ Both sprites use similar positioning and colors so that switching between them c
 
 Transparent backgrounds were used for the sprites so that they could be placed over the casino background without displaying unnecessary rectangular borders
 
+### Original Pixel Artwork
+
+The original PNG exports are available in [`assets/`](assets/). The previews below show the source artwork before scaling and composition in SystemVerilog.
+
+| Idle dealer | Dealing dealer | Card face and back | Card deck | Poker chip |
+| --- | --- | --- | --- | --- |
+| <img src="assets/yett_idle.png" width="128" alt="Idle dealer sprite"> | <img src="assets/yett_dealing.png" width="128" alt="Dealing dealer sprite"> | <img src="assets/card_faces_sheet.png" width="96" alt="Playing card faces and back"> | <img src="assets/card_deck.png" width="64" alt="Card deck sprite"> | <img src="assets/poker_chip_16x16.png" width="64" alt="Poker chip sprite"> |
+
+**Card ranks:**  
+<img src="assets/card_ranks_sheet.png" width="468" alt="Card rank sprite sheet">
+
+**Card suits:**  
+<img src="assets/card_suits_sheet.png" width="196" alt="Card suit sprite sheet">
+
+**Font characters:**  
+<img src="assets/font_sheet.png" width="570" alt="Font sprite sheet">
+
 ### Sprite Dimensions
 
 | Sprite | Pixel Dimensions |
@@ -151,7 +169,7 @@ After creating the pixel-art sprites in Piskel, the images were exported as PNG 
 
 Since PNG files cannot be directly interpreted as graphics by the FPGA design, a Python script was used in Visual Studio Code to convert the images into numerical pixel data
 
-The script used the Pillow library to identify the RGBA color of each pixel and assign a corresponding palette index. A palette index of zero was reserved for transparent pixels
+The original [Python conversion script](assets/convert.py) is included in the repository. The script used the Pillow library to identify the RGBA color of each pixel and assign a corresponding palette index. A palette index of zero was reserved for transparent pixels
 
 Two CSV files were generated for each image:
 
@@ -163,6 +181,20 @@ The original eight-bit RGB color channels were converted into four-bit RGB chann
 The CSV data was then converted into SystemVerilog sprite modules using combinational logic, case statements, and coordinate comparisons
 
 This process allowed detailed pixel-art graphics to be displayed without manually defining the color of every pixel in SystemVerilog
+
+#### Reproducing the CSV Files
+
+From the repository root, run:
+
+```bash
+cd assets
+python -m pip install Pillow
+python convert.py
+```
+
+The script reads every PNG in the current directory and writes two files per image to the generated `assets/csv/` directory: `<name>.csv` (pixel indices) and `<name>_palette.csv` (RGBA values, hexadecimal RGB, and 12-bit VGA hexadecimal colors). Palette index 0 represents transparency.
+
+This generates 16 CSV files from the eight PNG exports. The converter produces intermediate CSV data, not complete SystemVerilog modules. The FPGA design already contains the sprite data in its existing graphics modules, so conversion is not required to build or play the game.
 
 ### Sprite Display Modules
 
@@ -299,7 +331,7 @@ The PPM image was converted into a PNG using Python, allowing the graphics to be
 
 The initial behavioral simulation successfully displayed the casino background, Professor Yett, playing cards, hidden dealer card, poker chip stacks, text, and numerical values
 
-This independent testing helped identify graphical issues before integrating the graphics with the main game logic. The original graphics testbench and editable Piskel/PNG/CSV assets were not part of the final source export; the compiled sprite data is included in the display modules
+This independent testing helped identify graphical issues before integrating the graphics with the main game logic. The original graphics testbench and editable Piskel project files were not part of the final source export. The original PNG exports and Python conversion script are now included in [assets/](assets/), and the intermediate CSV files can be regenerated using the script. The compiled sprite data is included in the display modules
 
 ### Game Integration
 
