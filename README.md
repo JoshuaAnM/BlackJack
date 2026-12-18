@@ -2,7 +2,6 @@
 
 **CPE 487 — Digital System Design | Fall 2026**  
 Joshua An and David Huang | Stevens Institute of Technology
-
 We pledge our honor that we have abided by the Stevens Honor System.
 
 ![Blackjack running on the VGA monitor](docs/blackjack-demo.jpg)
